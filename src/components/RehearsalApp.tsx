@@ -381,7 +381,7 @@ export default function RehearsalApp() {
               </div>
             )}
 
-          {sandboxTab === 'decoder' && (
+         {sandboxTab === 'decoder' && (
         <div className="grid gap-3 md:grid-cols-2">
           {JARGON_ITEMS.map((j) => (
             <div
@@ -403,19 +403,33 @@ export default function RehearsalApp() {
 
   {navTab === 'faq' && (
     <div className="space-y-6">
-              {FAQ_DATA[faqGroup].map((item, i) => (
-                <div key={item.q} className="rounded-2xl border border-[#0F172A]/12 bg-white">
-                  <button type="button" onClick={() => setOpenFaq(openFaq === i ? null : i)} className="flex w-full items-center justify-between gap-4 p-5 text-left text-sm font-bold">
-                    <span>{item.q}</span>
-                    <ChevronDown className={`h-4 w-4 shrink-0 transition ${openFaq === i ? 'rotate-180' : ''}`} />
-                  </button>
-                  {openFaq === i && <div className="border-t border-[#0F172A]/10 px-5 pb-5 pt-3 text-xs leading-relaxed text-[#475569]">{item.a}</div>}
-                </div>
-              ))}
+      {FAQ_DATA[faqGroup].map((item, i) => (
+        <div
+          key={item.q}
+          className="rounded-2xl border border-[#0F172A]/12 bg-white"
+        >
+          <button
+            type="button"
+            onClick={() => setOpenFaq(openFaq === i ? null : i)}
+            className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold"
+          >
+            <span>{item.q}</span>
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 transition ${
+                openFaq === i ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+          {openFaq === i && (
+            <div className="border-t border-[#0F172A]/10 px-5 pb-5 pt-3 text-xs leading-relaxed text-[#475569]">
+              {item.a}
             </div>
-          </div>
-        )}
-      </main>
+          )}
+        </div>
+      ))}
     </div>
-  );
+  )}
+  </main>
+</div>
+);
 }
