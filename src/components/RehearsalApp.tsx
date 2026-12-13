@@ -389,15 +389,11 @@ export default function RehearsalApp() {
               </div>
             )}
          
-
-     
-      
-             {navTab === 'counselors' && <CounselorLicensesView activeTab={navTab} />}
+           {navTab === 'counselors' && <CounselorLicensesView activeTab={navTab} />}
             </div>
            
           </div>
-        
-
+      
         {navTab === 'faq' && (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#0F172A]/12 bg-white p-5">
