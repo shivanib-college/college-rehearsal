@@ -291,15 +291,15 @@ export default function RehearsalApp() {
                   <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-5"><div className="text-xs text-[#64748B]">Activities</div><div className="font-mono-num mt-1 text-3xl font-bold">{activeCount} / 10</div></div>
                   <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-5"><div className="text-xs text-[#64748B]">Honors</div><div className="font-mono-num mt-1 text-3xl font-bold">{state.honors.length} / 5</div></div>
                   <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-5"><div className="text-xs text-[#64748B]">Personal Essay</div><div className="font-mono-num mt-1 text-3xl font-bold">{essayWords} / 650</div></div>
-                  <ChancesAndFitsBreakdown
-                    state={state}
-                    selectedCollege={selectedCollege}
-                    coreGpa={coreGpa}
-                    activeCount={activeCount}
-                    essayWords={essayWords}
-                    suppWords={suppWords}
-                    onSelectCollege={(id) => setState((prev) => ({ ...prev, selectedCollegeId: id }))}
-                  />
+                  <PracticeChancesBreakdown
+  state={state}
+  selectedCollege={selectedCollege}
+  coreGpa={coreGpa}
+  activeCount={activeCount}
+  essayWords={essayWords}
+  suppWords={suppWords}
+  onSelectCollege={(id) => setState((prev) => ({ ...prev, selectedCollegeId: id }))}
+/>
                 </div>
               </div>
             )}
