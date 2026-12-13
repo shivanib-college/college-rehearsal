@@ -6,6 +6,8 @@ import { COLLEGES } from '@/data/colleges';
 import { Activity, CollegeProfile, Course, GradeLevel, Honor, RehearsalState } from '@/types/application';
 import { exportApplicationPdf } from '@/utils/exportPdf';
 import CounselorLicenseSection from '@/components/CounselorLicenseSection';
+import CounselorAndFitPanel, { ChancesAndFitsBreakdown } from '@/components/CounselorAndFitPanel';
+
 
 const STORAGE_KEY = 'dressrehearsal_state_v1';
 type NavTab = 'home' | 'grades' | 'sandbox' | 'counselors' | 'faq';
@@ -291,6 +293,15 @@ export default function RehearsalApp() {
                   <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-5"><div className="text-xs text-[#64748B]">Activities</div><div className="font-mono-num mt-1 text-3xl font-bold">{activeCount} / 10</div></div>
                   <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-5"><div className="text-xs text-[#64748B]">Honors</div><div className="font-mono-num mt-1 text-3xl font-bold">{state.honors.length} / 5</div></div>
                   <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-5"><div className="text-xs text-[#64748B]">Personal Essay</div><div className="font-mono-num mt-1 text-3xl font-bold">{essayWords} / 650</div></div>
+                  <ChancesAndFitsBreakdown
+                    state={state}
+                    selectedCollege={selectedCollege}
+                    coreGpa={coreGpa}
+                    activeCount={activeCount}
+                    essayWords={essayWords}
+                    suppWords={suppWords}
+                    onSelectCollege={(id) => setState((prev) => ({ ...prev, selectedCollegeId: id }))}
+                  />
                 </div>
               </div>
             )}
