@@ -381,27 +381,27 @@ export default function RehearsalApp() {
               </div>
             )}
 
-            {sandboxTab === 'decoder' && (
-              <div className="grid gap-3 md:grid-cols-2">
-                {JARGON_ITEMS.map((j) => (
-                  <div key={j.term} className="rounded-2xl border border-[#0F172A]/12 bg-white p-5"><div className="text-sm font-bold">{j.term}</div><p className="mt-1 text-xs leading-relaxed text-[#475569]">{j.plain}</p></div>
-                ))}
-              </div>
-            )}
-         
-           {navTab === 'counselors' && <CounselorLicensesView activeTab={navTab} />}
-          
-           
-          </div>
-      
-        {navTab === 'faq' && (
-          <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#0F172A]/12 bg-white p-5">
-              <h1 className="font-editorial text-2xl font-semibold">Frequently Asked Questions</h1>
-              <div className="flex gap-1.5 rounded-xl bg-[#F3EDE2] p-1">
-                {(['students', 'parents', 'counselors'] as FaqGroup[]).map((g) => (
-                  <button key={g} type="button" onClick={() => { setFaqGroup(g); setOpenFaq(0); }} className={`rounded-lg px-3.5 py-2 text-xs font-bold capitalize ${faqGroup === g ? 'bg-[#0F172A] text-[#FAF7F2]' : 'text-[#334155] hover:bg-[#FAF7F2]'}`}>{g}</button>
-                ))}
+           {sandboxTab === 'decoder' && (
+        <div className="grid gap-3 md:grid-cols-2">
+          {JARGON_ITEMS.map((j) => (
+            <div
+              key={j.term}
+              className="rounded-2xl border border-[#0F172A]/12 bg-white p-4"
+            >
+              <div className="text-sm font-bold">{j.term}</div>
+              <p className="mt-1 text-xs leading-relaxed text-[#475569]">
+                {j.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )}
+
+  {navTab === 'counselors' && <CounselorLicensesView activeTab={navTab} />}
+
+  {navTab === 'faq' && (
               </div>
             </div>
             <div className="space-y-2.5">
