@@ -1480,3 +1480,996 @@ export default function RehearsalApp() {
     </div>
   );
 }
+
+export default function RehearsalApp() {
+  const [state, setState] = useState<RehearsalState>(INITIAL_STATE);
+  const [navTab, setNavTab] = useState<NavTab>('home');
+  const [gradeTab, setGradeTab] = useState<GradeTab>('10th');
+  const [sandboxTab, setSandboxTab] = useState<SandboxTab>('overview');
+  const [faqGroup, setFaqGroup] = useState<FaqGroup>('students');
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  // Counselor purchase / license state
+  const [planTier, setPlanTier] = useState<'counselor' | 'department' | 'iec'>('department');
+  const [seatCount, setSeatCount] = useState<number>(150);
+  const [schoolName, setSchoolName] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [purchaseSubmitted, setPurchaseSubmitted] = useState(false);
+
+  // College picker & custom school state
+  const [collegeQuery, setCollegeQuery] = useState('');
+  const [showCustomForm, setShowCustomForm] = useState(false);
+  const [customName, setCustomName] = useState('');
+  const [customLocation, setCustomLocation] = useState('');
+  const [customPolicy, setCustomPolicy] = useState<CollegeProfile['testPolicy']>('Test-Optional');
+  const [customSrar, setCustomSrar] = useState(false);
+  const [customPrompt, setCustomPrompt] = useState(
+    'Why are you drawn to this university, and what experiences shape your academic goals?'
+  );
+  const [customLimit, setCustomLimit] = useState(250);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved) setState({ ...INITIAL_STATE, ...(JSON.parse(saved) as RehearsalState) });
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // ignore
+    }
+  }, [state]);
+
+  const colleges = useMemo(
+    () => (state.customCollege ? [state.customCollege, ...COLLEGES] : COLLEGES),
+    [state.customCollege]
+  );
+
+  const selectedCollege = useMemo(
+    () => colleges.find((c) => c.id === state.selectedCollegeId) || COLLEGES[0],
+    [colleges, state.selectedCollegeId]
+  );
+
+  const filteredColleges = useMemo(() => {
+    const q = collegeQuery.trim().toLowerCase();
+    if (!q) return colleges;
+    return colleges.filter((c) => c.name.toLowerCase().includes(q) || c.location.toLowerCase().includes(q));
+  }, [colleges, collegeQuery]);
+
+  const coreGpa = useMemo(() => {
+    const core = state.courses.filter((c) => c.subject !== 'Elective');
+    if (!core.length) return 'N/A';
+    const sum = core.reduce((acc, c) => acc + GPA_MAP[c.grade] + BONUS_MAP[c.level], 0);
+    return (sum / core.length).toFixed(2);
+  }, [state.courses]);
+
+  const activeCount = useMemo(
+    () => state.activities.filter((a) => a.role.trim() || a.organization.trim() || a.description.trim()).length,
+    [state.activities]
+  );
+
+  const essayWords = useMemo(
+    () => (state.personalEssay.trim() ? state.personalEssay.trim().split(/\s+/).length : 0),
+    [state.personalEssay]
+  );
+
+  const suppWords = useMemo(
+    () => (state.supplementEssay.trim() ? state.supplementEssay.trim().split(/\s+/).length : 0),
+    [state.supplementEssay]
+  );
+
+  const estimatedAnnualPrice = useMemo(() => {
+    if (planTier === 'counselor') return 149;
+    if (planTier === 'iec') return 299;
+    return Math.max(499, seatCount * 3);
+  }, [planTier, seatCount]);
+
+  const saveCustomCollege = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!customName.trim()) return;
+    const item: CollegeProfile = {
+      id: 'custom-college',
+      name: customName.trim(),
+      location: customLocation.trim() || 'Custom College',
+      platform: 'Common App',
+      testPolicy: customPolicy,
+      usesSrar: customSrar,
+      recalculatesCoreGpa: true,
+      supplementPrompt: customPrompt.trim() || 'Why is this college a strong fit for you?',
+      supplementWordLimit: customLimit || 250,
+      tips: [
+        `Custom school profile for ${customName.trim()}. Verify official admissions policies and prompts on the school website.`,
+      ],
+    };
+    setState((prev) => ({ ...prev, customCollege: item, selectedCollegeId: item.id }));
+    setShowCustomForm(false);
+    setCollegeQuery('');
+  };
+
+  const addCourse = () =>
+    setState((prev) => ({
+      ...prev,
+      courses: [...prev.courses, { id: `c-${Date.now()}`, name: '', subject: 'English', level: 'Regular', grade: 'A' }],
+    }));
+
+  const updateCourse = (id: string, patch: Partial<Course>) =>
+    setState((prev) => ({ ...prev, courses: prev.courses.map((c) => (c.id === id ? { ...c, ...patch } : c)) }));
+
+  const removeCourse = (id: string) =>
+    setState((prev) => ({ ...prev, courses: prev.courses.filter((c) => c.id !== id) }));
+
+  const addActivity = () => {
+    if (state.activities.length >= 10) return;
+    setState((prev) => ({
+      ...prev,
+      activities: [
+        ...prev.activities,
+        {
+          id: `a-${Date.now()}`,
+          role: '',
+          organization: '',
+          description: '',
+          hoursPerWeek: 4,
+          weeksPerYear: 36,
+          activeVerbChecked: false,
+          impactMetricChecked: false,
+          outsiderClearChecked: false,
+        },
+      ],
+    }));
+  };
+
+  const updateActivity = (id: string, patch: Partial<Activity>) =>
+    setState((prev) => ({ ...prev, activities: prev.activities.map((a) => (a.id === id ? { ...a, ...patch } : a)) }));
+
+  const removeActivity = (id: string) =>
+    setState((prev) => ({ ...prev, activities: prev.activities.filter((a) => a.id !== id) }));
+
+  const addHonor = () => {
+    if (state.honors.length >= 5) return;
+    setState((prev) => ({
+      ...prev,
+      honors: [...prev.honors, { id: `h-${Date.now()}`, title: '', gradeLevel: state.currentGrade, level: 'School' }],
+    }));
+  };
+
+  const updateHonor = (id: string, patch: Partial<Honor>) =>
+    setState((prev) => ({ ...prev, honors: prev.honors.map((h) => (h.id === id ? { ...h, ...patch } : h)) }));
+
+  const removeHonor = (id: string) =>
+    setState((prev) => ({ ...prev, honors: prev.honors.filter((h) => h.id !== id) }));
+
+  const downloadJson = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'dressrehearsal-snapshot.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const uploadJson = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        setState({ ...INITIAL_STATE, ...(JSON.parse(String(reader.result)) as RehearsalState) });
+      } catch {
+        alert('Invalid snapshot file.');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const resetData = () => {
+    if (!window.confirm('Clear all saved rehearsal data in this browser?')) return;
+    setState(INITIAL_STATE);
+    window.localStorage.removeItem(STORAGE_KEY);
+  };
+
+  const guide = GRADE_GUIDES[gradeTab];
+
+  return (
+    <div className="min-h-screen bg-[#FAF7F2] text-[#0F172A]">
+      {/* Cohesive Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-[#0F172A]/12 bg-[#FAF7F2]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <button type="button" onClick={() => setNavTab('home')} className="flex items-center gap-2.5 text-left">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F172A] text-[#FDE68A]">
+              <Compass className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-editorial text-xl font-semibold text-[#0F172A]">DressRehearsal</span>
+                <span className="rounded-full bg-[#F3EDE2] px-2.5 py-0.5 text-[11px] font-semibold text-[#1E3A8A]">
+                  Grades 9–12 Free
+                </span>
+              </div>
+              <p className="text-[11px] text-[#475569]">College application practice before opening night</p>
+            </div>
+          </button>
+
+          <nav className="flex flex-wrap gap-1 rounded-2xl border border-[#0F172A]/12 bg-[#F3EDE2] p-1">
+            {[
+              { id: 'home', label: 'Home', icon: Home },
+              { id: 'grades', label: 'Grades 9–12', icon: GraduationCap },
+              { id: 'sandbox', label: 'Rehearsal Sandbox', icon: Layers },
+              { id: 'counselors', label: 'Counselors', icon: Briefcase },
+              { id: 'faq', label: 'FAQ', icon: HelpCircle },
+            ].map((item) => {
+              const Icon = item.icon;
+              const active = navTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setNavTab(item.id as NavTab)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                    active ? 'bg-[#0F172A] text-[#FAF7F2]' : 'text-[#334155] hover:bg-[#FAF7F2]'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={downloadJson}
+              className="inline-flex items-center gap-1 rounded-xl border border-[#0F172A]/15 bg-white px-2.5 py-1.5 text-xs font-semibold hover:bg-[#F3EDE2]"
+            >
+              <Download className="h-3.5 w-3.5" /> JSON
+            </button>
+            <label className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#0F172A]/15 bg-white px-2.5 py-1.5 text-xs font-semibold hover:bg-[#F3EDE2]">
+              <Upload className="h-3.5 w-3.5" /> Import
+              <input type="file" accept="application/json" onChange={uploadJson} className="hidden" />
+            </label>
+            <button
+              type="button"
+              onClick={() => exportApplicationPdf(state, selectedCollege, coreGpa)}
+              className="inline-flex items-center gap-1 rounded-xl bg-[#1E3A8A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#172554]"
+            >
+              <FileText className="h-3.5 w-3.5" /> PDF
+            </button>
+            <button
+              type="button"
+              onClick={resetData}
+              className="rounded-xl p-1.5 text-[#64748B] hover:bg-rose-50 hover:text-rose-600"
+              title="Reset"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        {/* HOME */}
+        {navTab === 'home' && (
+          <div className="space-y-8">
+            <section className="grid gap-6 rounded-3xl border border-[#0F172A]/12 bg-white p-6 lg:grid-cols-12 lg:p-10">
+              <div className="space-y-4 lg:col-span-7">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3EDE2] px-3 py-1 text-xs font-semibold text-[#1E3A8A]">
+                  <Sparkles className="h-3.5 w-3.5" /> Free for Students in Grades 9–12
+                </span>
+                <h1 className="font-editorial text-3xl font-semibold leading-tight text-[#0F172A] sm:text-5xl">
+                  A dress rehearsal for college applications—before it counts.
+                </h1>
+                <p className="text-sm leading-relaxed text-[#475569] sm:text-base">
+                  DressRehearsal lets students in <strong>grades 9–12</strong> practice Core GPA, 150-character
+                  activities, essays, and any U.S. college in plain English—with zero AI grading or logins. High
+                  school counselors can purchase school or practice licenses.
+                </p>
+                <div className="flex flex-wrap gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setNavTab('sandbox')}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#0F172A] px-5 py-3 text-sm font-semibold text-[#FAF7F2] hover:bg-[#1E293B]"
+                  >
+                    Start Free Student Rehearsal <ArrowRight className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNavTab('counselors')}
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#0F172A]/20 bg-[#FAF7F2] px-5 py-3 text-sm font-semibold text-[#0F172A] hover:bg-[#F3EDE2]"
+                  >
+                    Counselor Licenses
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-between rounded-2xl bg-[#0F172A] p-6 text-[#FAF7F2] lg:col-span-5">
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#FDE68A]">What Everything Is</div>
+                  <ul className="mt-4 space-y-3 text-xs leading-relaxed text-[#E2E8F0]">
+                    <li className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#FDE68A]" />
+                      <span>
+                        <strong className="text-white">Grades 9–12 (Free):</strong> Grade-by-grade checklists and full
+                        rehearsal tools for any college.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#FDE68A]" />
+                      <span>
+                        <strong className="text-white">Rehearsal Sandbox:</strong> Practice Core GPA, 10 activity slots
+                        (150 chars), 5 honors, essays, and PDF export.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#FDE68A]" />
+                      <span>
+                        <strong className="text-white">Counselors (Paid License):</strong> Structured cohorts, custom
+                        school presets, and counselor packet workflows.
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+                <div className="mt-6 border-t border-white/15 pt-3 text-xs text-[#CBD5E1]">
+                  Saved locally in your browser • No account required for students
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* GRADES 9–12 */}
+        {navTab === 'grades' && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#0F172A]/12 bg-white p-5">
+              <div>
+                <h1 className="font-editorial text-2xl font-semibold">Grades 9–12 Playbooks (Free for Students)</h1>
+                <p className="text-xs text-[#475569]">Pick a grade tab to see what to focus on this year.</p>
+              </div>
+              <div className="flex gap-1.5 rounded-xl bg-[#F3EDE2] p-1">
+                {(['9th', '10th', '11th', '12th'] as GradeTab[]).map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setGradeTab(g)}
+                    className={`rounded-lg px-3.5 py-2 text-xs font-bold ${
+                      gradeTab === g ? 'bg-[#0F172A] text-[#FAF7F2]' : 'text-[#334155] hover:bg-[#FAF7F2]'
+                    }`}
+                  >
+                    {g} Grade
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-3xl border border-[#0F172A]/12 bg-white p-6 sm:p-8">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#1E3A8A]">{guide.whatThisTabDoes}</p>
+              <h2 className="mt-1 font-editorial text-2xl font-semibold sm:text-3xl">{guide.headline}</h2>
+              <p className="mt-1 text-sm text-[#475569]">{guide.summary}</p>
+
+              <div className="mt-6 grid gap-4 md:grid-cols-3">
+                {guide.steps.map((s, i) => (
+                  <div key={s.title} className="rounded-2xl border border-[#0F172A]/10 bg-[#FAF7F2] p-5">
+                    <div className="text-xs font-bold text-[#1E3A8A]">Step {i + 1}</div>
+                    <h3 className="mt-1 text-sm font-bold text-[#0F172A]">{s.title}</h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">{s.detail}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-6">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setState((prev) => ({ ...prev, currentGrade: gradeTab }));
+                    setNavTab('sandbox');
+                  }}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#0F172A] px-4 py-2.5 text-xs font-semibold text-[#FAF7F2]"
+                >
+                  Open {gradeTab} Grade Sandbox <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* REHEARSAL SANDBOX */}
+        {navTab === 'sandbox' && (
+          <div className="space-y-6">
+            <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-5">
+              <div className="grid gap-4 lg:grid-cols-12">
+                <div className="flex flex-wrap gap-3 lg:col-span-5">
+                  <div className="min-w-[140px] flex-1">
+                    <label className="block text-[11px] font-bold uppercase text-[#64748B]">Draft Name</label>
+                    <input
+                      type="text"
+                      value={state.snapshotLabel}
+                      onChange={(e) => setState((prev) => ({ ...prev, snapshotLabel: e.target.value }))}
+                      className="mt-1 w-full rounded-xl border border-[#0F172A]/15 bg-[#FAF7F2] px-3 py-2 text-xs font-semibold"
+                    />
+                  </div>
+                  <div className="w-32">
+                    <label className="block text-[11px] font-bold uppercase text-[#64748B]">Grade (9–12)</label>
+                    <select
+                      value={state.currentGrade}
+                      onChange={(e) => setState((prev) => ({ ...prev, currentGrade: e.target.value as GradeLevel }))}
+                      className="mt-1 w-full rounded-xl border border-[#0F172A]/15 bg-[#FAF7F2] px-3 py-2 text-xs font-semibold"
+                    >
+                      <option value="9th">9th Grade</option>
+                      <option value="10th">10th Grade</option>
+                      <option value="11th">11th Grade</option>
+                      <option value="12th">12th Grade</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-7">
+                  <div className="flex items-center justify-between">
+                    <label className="block text-[11px] font-bold uppercase text-[#64748B]">
+                      Target College (All Schools / Custom)
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setShowCustomForm((v) => !v)}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#1E3A8A] hover:underline"
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Add Any College
+                    </button>
+                  </div>
+                  <div className="mt-1 flex flex-col gap-2 sm:flex-row">
+                    <div className="relative sm:w-48">
+                      <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
+                      <input
+                        type="text"
+                        value={collegeQuery}
+                        onChange={(e) => setCollegeQuery(e.target.value)}
+                        placeholder="Search college..."
+                        className="w-full rounded-xl border border-[#0F172A]/15 bg-[#FAF7F2] py-2 pl-8 pr-3 text-xs"
+                      />
+                    </div>
+                    <select
+                      value={state.selectedCollegeId}
+                      onChange={(e) => setState((prev) => ({ ...prev, selectedCollegeId: e.target.value }))}
+                      className="flex-1 rounded-xl border border-[#0F172A]/15 bg-[#FAF7F2] px-3 py-2 text-xs font-semibold"
+                    >
+                      {filteredColleges.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name} — {c.location}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {showCustomForm && (
+                <form onSubmit={saveCustomCollege} className="mt-4 rounded-2xl border border-[#1E3A8A]/20 bg-[#FAF7F2] p-4">
+                  <div className="grid gap-2.5 sm:grid-cols-4">
+                    <input
+                      type="text"
+                      required
+                      placeholder="College name"
+                      value={customName}
+                      onChange={(e) => setCustomName(e.target.value)}
+                      className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-2 text-xs sm:col-span-2"
+                    />
+                    <input
+                      type="text"
+                      placeholder="City, State"
+                      value={customLocation}
+                      onChange={(e) => setCustomLocation(e.target.value)}
+                      className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-2 text-xs"
+                    />
+                    <select
+                      value={customPolicy}
+                      onChange={(e) => setCustomPolicy(e.target.value as CollegeProfile['testPolicy'])}
+                      className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-2 text-xs"
+                    >
+                      <option value="Test-Optional">Test-Optional</option>
+                      <option value="Test-Required (ACT/SAT)">Test-Required (ACT/SAT)</option>
+                      <option value="Test-Blind">Test-Blind</option>
+                    </select>
+                  </div>
+                  <div className="mt-2.5 grid gap-2.5 sm:grid-cols-12">
+                    <input
+                      type="text"
+                      placeholder="Supplemental prompt"
+                      value={customPrompt}
+                      onChange={(e) => setCustomPrompt(e.target.value)}
+                      className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-2 text-xs sm:col-span-7"
+                    />
+                    <input
+                      type="number"
+                      min={50}
+                      max={1000}
+                      value={customLimit}
+                      onChange={(e) => setCustomLimit(Number(e.target.value) || 250)}
+                      className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-2 text-xs sm:col-span-2"
+                    />
+                    <label className="flex items-center gap-1.5 text-xs font-medium sm:col-span-3">
+                      <input type="checkbox" checked={customSrar} onChange={(e) => setCustomSrar(e.target.checked)} />
+                      Uses SRAR
+                    </label>
+                  </div>
+                  <div className="mt-3 flex justify-end">
+                    <button type="submit" className="rounded-xl bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white">
+                      Add School
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 rounded-2xl bg-[#F3EDE2] p-1.5">
+              {[
+                { id: 'overview', label: 'Overview & Rules' },
+                { id: 'courses', label: 'Core GPA' },
+                { id: 'activities', label: 'Activities & Honors' },
+                { id: 'essays', label: 'Essays' },
+                { id: 'decoder', label: 'Jargon Decoder' },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setSandboxTab(t.id as SandboxTab)}
+                  className={`rounded-xl px-3.5 py-2 text-xs font-bold ${
+                    sandboxTab === t.id ? 'bg-[#0F172A] text-[#FAF7F2]' : 'text-[#334155] hover:bg-[#FAF7F2]'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            {sandboxTab === 'overview' && (
+              <div className="space-y-6">
+                <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-6">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h2 className="font-editorial text-2xl font-semibold">{selectedCollege.name}</h2>
+                      <p className="text-xs text-[#64748B]">
+                        {selectedCollege.location} • {selectedCollege.platform} • {selectedCollege.testPolicy}
+                      </p>
+                    </div>
+                    {selectedCollege.usesSrar && (
+                      <span className="rounded-xl bg-[#F3EDE2] px-3 py-1.5 text-xs font-bold text-[#1E3A8A]">
+                        Uses SRAR
+                      </span>
+                    )}
+                  </div>
+                  <ul className="mt-4 space-y-1.5 rounded-xl bg-[#FAF7F2] p-4 text-xs text-[#334155]">
+                    {selectedCollege.tips.map((tip, idx) => (
+                      <li key={idx}>• {tip}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-5">
+                    <div className="text-xs text-[#64748B]">Est. Core GPA</div>
+                    <div className="font-mono-num mt-1 text-3xl font-bold">{coreGpa}</div>
+                  </div>
+                  <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-5">
+                    <div className="text-xs text-[#64748B]">Activities</div>
+                    <div className="font-mono-num mt-1 text-3xl font-bold">{activeCount} / 10</div>
+                  </div>
+                  <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-5">
+                    <div className="text-xs text-[#64748B]">Honors</div>
+                    <div className="font-mono-num mt-1 text-3xl font-bold">{state.honors.length} / 5</div>
+                  </div>
+                  <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-5">
+                    <div className="text-xs text-[#64748B]">Personal Essay</div>
+                    <div className="font-mono-num mt-1 text-3xl font-bold">{essayWords} / 650</div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {sandboxTab === 'courses' && (
+              <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="font-editorial text-2xl font-semibold">Core GPA Calculator</h2>
+                    <p className="text-xs text-[#475569]">Core subjects only (+0.5 Honors, +1.0 AP/IB/DE).</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={addCourse}
+                    className="inline-flex items-center gap-1 rounded-xl bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Add Course
+                  </button>
+                </div>
+                <div className="mt-4 space-y-2.5">
+                  {state.courses.map((c) => (
+                    <div key={c.id} className="grid gap-2 rounded-xl border border-[#0F172A]/10 bg-[#FAF7F2] p-3 sm:grid-cols-12">
+                      <input
+                        type="text"
+                        placeholder="Course name"
+                        value={c.name}
+                        onChange={(e) => updateCourse(c.id, { name: e.target.value })}
+                        className="rounded-lg border border-[#0F172A]/15 bg-white px-3 py-2 text-xs sm:col-span-5"
+                      />
+                      <select
+                        value={c.subject}
+                        onChange={(e) => updateCourse(c.id, { subject: e.target.value as Course['subject'] })}
+                        className="rounded-lg border border-[#0F172A]/15 bg-white px-2.5 py-2 text-xs sm:col-span-3"
+                      >
+                        <option value="English">English</option>
+                        <option value="Math">Math</option>
+                        <option value="Science">Science</option>
+                        <option value="Social Studies">Social Studies</option>
+                        <option value="Foreign Language">Foreign Language</option>
+                        <option value="Elective">Elective (Excluded)</option>
+                      </select>
+                      <select
+                        value={c.level}
+                        onChange={(e) => updateCourse(c.id, { level: e.target.value as Course['level'] })}
+                        className="rounded-lg border border-[#0F172A]/15 bg-white px-2.5 py-2 text-xs sm:col-span-2"
+                      >
+                        <option value="Regular">Regular</option>
+                        <option value="Honors">Honors</option>
+                        <option value="AP/IB/Dual Enrollment">AP/IB/DE</option>
+                      </select>
+                      <div className="flex items-center gap-1.5 sm:col-span-2">
+                        <select
+                          value={c.grade}
+                          onChange={(e) => updateCourse(c.id, { grade: e.target.value as Course['grade'] })}
+                          className="w-full rounded-lg border border-[#0F172A]/15 bg-white px-2.5 py-2 text-xs font-semibold"
+                        >
+                          <option value="A">A</option>
+                          <option value="B">B</option>
+                          <option value="C">C</option>
+                          <option value="D">D</option>
+                          <option value="F">F</option>
+                        </select>
+                        <button type="button" onClick={() => removeCourse(c.id)} className="p-2 text-[#64748B]">
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {sandboxTab === 'activities' && (
+              <div className="space-y-6">
+                <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="font-editorial text-2xl font-semibold">Activities (10 Max • 150 Chars)</h2>
+                      <p className="text-xs text-[#475569]">Short, punchy descriptions—no full paragraphs.</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={addActivity}
+                      disabled={state.activities.length >= 10}
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-40"
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Add ({state.activities.length}/10)
+                    </button>
+                  </div>
+                  <div className="mt-4 space-y-4">
+                    {state.activities.map((a, idx) => (
+                      <div key={a.id} className="rounded-2xl border border-[#0F172A]/10 bg-[#FAF7F2] p-4">
+                        <div className="mb-2 flex justify-between text-xs font-bold">
+                          <span>Slot #{idx + 1}</span>
+                          <button type="button" onClick={() => removeActivity(a.id)} className="text-rose-600">
+                            Remove
+                          </button>
+                        </div>
+                        <div className="grid gap-2.5 sm:grid-cols-2">
+                          <input
+                            type="text"
+                            maxLength={50}
+                            placeholder="Role / Title"
+                            value={a.role}
+                            onChange={(e) => updateActivity(a.id, { role: e.target.value })}
+                            className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-2 text-xs"
+                          />
+                          <input
+                            type="text"
+                            maxLength={100}
+                            placeholder="Organization / Activity"
+                            value={a.organization}
+                            onChange={(e) => updateActivity(a.id, { organization: e.target.value })}
+                            className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-2 text-xs"
+                          />
+                        </div>
+                        <div className="mt-2.5">
+                          <div className="mb-1 flex justify-between text-xs">
+                            <span className="text-[#475569]">Description</span>
+                            <span className="font-mono-num font-bold text-[#1E3A8A]">{a.description.length}/150</span>
+                          </div>
+                          <textarea
+                            rows={2}
+                            maxLength={150}
+                            value={a.description}
+                            onChange={(e) => updateActivity(a.id, { description: e.target.value })}
+                            className="w-full rounded-xl border border-[#0F172A]/15 bg-white p-3 text-xs"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-6">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-editorial text-xl font-semibold">Honors (5 Max)</h3>
+                    <button
+                      type="button"
+                      onClick={addHonor}
+                      disabled={state.honors.length >= 5}
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#0F172A]/15 px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Add ({state.honors.length}/5)
+                    </button>
+                  </div>
+                  <div className="mt-3 space-y-2">
+                    {state.honors.map((h) => (
+                      <div key={h.id} className="grid gap-2 rounded-xl border border-[#0F172A]/10 bg-[#FAF7F2] p-3 sm:grid-cols-12">
+                        <input
+                          type="text"
+                          maxLength={100}
+                          placeholder="Honor title"
+                          value={h.title}
+                          onChange={(e) => updateHonor(h.id, { title: e.target.value })}
+                          className="rounded-lg border border-[#0F172A]/15 bg-white px-3 py-1.5 text-xs sm:col-span-6"
+                        />
+                        <select
+                          value={h.level}
+                          onChange={(e) => updateHonor(h.id, { level: e.target.value as Honor['level'] })}
+                          className="rounded-lg border border-[#0F172A]/15 bg-white px-2.5 py-1.5 text-xs sm:col-span-3"
+                        >
+                          <option value="School">School</option>
+                          <option value="State/Regional">State/Regional</option>
+                          <option value="National">National</option>
+                          <option value="International">International</option>
+                        </select>
+                        <div className="flex items-center gap-2 sm:col-span-3">
+                          <input
+                            type="text"
+                            value={h.gradeLevel}
+                            onChange={(e) => updateHonor(h.id, { gradeLevel: e.target.value })}
+                            className="w-full rounded-lg border border-[#0F172A]/15 bg-white px-2.5 py-1.5 text-xs"
+                          />
+                          <button type="button" onClick={() => removeHonor(h.id)} className="p-1.5 text-[#64748B]">
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {sandboxTab === 'essays' && (
+              <div className="space-y-6">
+                <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-6">
+                  <div className="mb-2 flex justify-between">
+                    <h2 className="font-editorial text-xl font-semibold">Personal Essay (650 Words Max)</h2>
+                    <span className="font-mono-num text-xs font-bold text-[#1E3A8A]">{essayWords} / 650</span>
+                  </div>
+                  <textarea
+                    rows={8}
+                    value={state.personalEssay}
+                    onChange={(e) => setState((prev) => ({ ...prev, personalEssay: e.target.value }))}
+                    className="w-full rounded-xl border border-[#0F172A]/15 bg-[#FAF7F2] p-4 text-sm"
+                  />
+                </div>
+                <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-6">
+                  <div className="mb-2 flex justify-between gap-2">
+                    <h3 className="font-editorial text-lg font-semibold">
+                      {selectedCollege.name}: {selectedCollege.supplementPrompt}
+                    </h3>
+                    <span className="font-mono-num shrink-0 text-xs font-bold text-[#1E3A8A]">
+                      {suppWords} / {selectedCollege.supplementWordLimit}
+                    </span>
+                  </div>
+                  <textarea
+                    rows={5}
+                    value={state.supplementEssay}
+                    onChange={(e) => setState((prev) => ({ ...prev, supplementEssay: e.target.value }))}
+                    className="w-full rounded-xl border border-[#0F172A]/15 bg-[#FAF7F2] p-4 text-sm"
+                  />
+                </div>
+              </div>
+            )}
+
+            {sandboxTab === 'decoder' && (
+              <div className="grid gap-3 md:grid-cols-2">
+                {JARGON_ITEMS.map((j) => (
+                  <div key={j.id} className="rounded-2xl border border-[#0F172A]/12 bg-white p-5">
+                    <div className="text-sm font-bold text-[#0F172A]">{j.term}</div>
+                    <p className="mt-1 text-xs leading-relaxed text-[#475569]">{j.plain}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* COUNSELORS PAGE (BUY / LICENSE) */}
+        {navTab === 'counselors' && (
+          <div className="space-y-6">
+            <div className="rounded-3xl border border-[#0F172A]/12 bg-white p-6 sm:p-8">
+              <span className="rounded-full bg-[#F3EDE2] px-3 py-1 text-xs font-bold text-[#1E3A8A]">
+                Students Grades 9–12 Stay Free • Counselors Can License
+              </span>
+              <h1 className="mt-2 font-editorial text-3xl font-semibold">Counselor & School Licenses</h1>
+              <p className="mt-1 text-sm text-[#475569]">
+                Equip high school counseling departments or independent educational consultants with structured rehearsal
+                packets, custom course/GPA rules, and cohort onboarding.
+              </p>
+
+              <div className="mt-6 grid gap-4 md:grid-cols-3">
+                {[
+                  {
+                    id: 'counselor',
+                    name: 'Single Counselor',
+                    price: '$149/yr',
+                    desc: 'For one school counselor running workshops and 1-on-1 check-ins.',
+                  },
+                  {
+                    id: 'department',
+                    name: 'School Department',
+                    price: `$${Math.max(499, seatCount * 3)}/yr`,
+                    desc: 'For high school counseling teams supporting a full grade or class.',
+                  },
+                  {
+                    id: 'iec',
+                    name: 'Independent Consultant',
+                    price: '$299/yr',
+                    desc: 'For college consultants managing client rehearsal packets and templates.',
+                  },
+                ].map((tier) => {
+                  const selected = planTier === tier.id;
+                  return (
+                    <button
+                      key={tier.id}
+                      type="button"
+                      onClick={() => {
+                        setPlanTier(tier.id as typeof planTier);
+                        setPurchaseSubmitted(false);
+                      }}
+                      className={`rounded-2xl border p-5 text-left transition ${
+                        selected
+                          ? 'border-[#0F172A] bg-[#0F172A] text-[#FAF7F2]'
+                          : 'border-[#0F172A]/12 bg-[#FAF7F2] text-[#0F172A] hover:bg-white'
+                      }`}
+                    >
+                      <div className="text-sm font-bold">{tier.name}</div>
+                      <div className="font-mono-num mt-1 text-2xl font-bold text-[#FDE68A]">{tier.price}</div>
+                      <p className={`mt-2 text-xs ${selected ? 'text-[#E2E8F0]' : 'text-[#475569]'}`}>{tier.desc}</p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setPurchaseSubmitted(true);
+                }}
+                className="mt-6 rounded-2xl border border-[#0F172A]/12 bg-[#FAF7F2] p-5"
+              >
+                <div className="text-sm font-bold text-[#0F172A]">
+                  Request / Purchase License — Est. ${estimatedAnnualPrice}/year
+                </div>
+                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                  <input
+                    type="text"
+                    required
+                    placeholder="High school or practice name"
+                    value={schoolName}
+                    onChange={(e) => setSchoolName(e.target.value)}
+                    className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-2 text-xs"
+                  />
+                  <input
+                    type="email"
+                    required
+                    placeholder="Work email"
+                    value={contactEmail}
+                    onChange={(e) => setContactEmail(e.target.value)}
+                    className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-2 text-xs"
+                  />
+                  {planTier === 'department' && (
+                    <input
+                      type="number"
+                      min={25}
+                      max={2000}
+                      value={seatCount}
+                      onChange={(e) => setSeatCount(Number(e.target.value) || 150)}
+                      placeholder="Student seats"
+                      className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-2 text-xs"
+                    />
+                  )}
+                </div>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-xs text-[#475569]">
+                    Students in grades 9–12 keep free self-serve access regardless of school license status.
+                  </span>
+                  <button
+                    type="submit"
+                    className="rounded-xl bg-[#1E3A8A] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#172554]"
+                  >
+                    Generate License Order
+                  </button>
+                </div>
+                {purchaseSubmitted && (
+                  <div className="mt-4 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs font-semibold text-emerald-900">
+                    License request logged for {schoolName || 'your school'} ({planTier}, ${estimatedAnnualPrice}/yr).
+                    Connect Stripe or a billing form when ready to collect live payments.
+                  </div>
+                )}
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* FAQ */}
+        {navTab === 'faq' && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#0F172A]/12 bg-white p-5">
+              <div>
+                <h1 className="font-editorial text-2xl font-semibold">Frequently Asked Questions</h1>
+                <p className="text-xs text-[#475569]">Clear answers for students, parents, and counselors.</p>
+              </div>
+              <div className="flex gap-1.5 rounded-xl bg-[#F3EDE2] p-1">
+                {(
+                  [
+                    { id: 'students', label: 'Students (9–12)' },
+                    { id: 'parents', label: 'Parents' },
+                    { id: 'counselors', label: 'Counselors' },
+                  ] as { id: FaqGroup; label: string }[]
+                ).map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => {
+                      setFaqGroup(g.id);
+                      setOpenFaq(0);
+                    }}
+                    className={`rounded-lg px-3.5 py-2 text-xs font-bold ${
+                      faqGroup === g.id ? 'bg-[#0F172A] text-[#FAF7F2]' : 'text-[#334155] hover:bg-[#FAF7F2]'
+                    }`}
+                  >
+                    {g.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              {FAQ_DATA[faqGroup].map((item, i) => (
+                <div key={item.q} className="rounded-2xl border border-[#0F172A]/12 bg-white">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                    className="flex w-full items-center justify-between gap-4 p-5 text-left text-sm font-bold"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown className={`h-4 w-4 shrink-0 transition ${openFaq === i ? 'rotate-180' : ''}`} />
+                  </button>
+                  {openFaq === i && (
+                    <div className="border-t border-[#0F172A]/10 px-5 pb-5 pt-3 text-xs leading-relaxed text-[#475569]">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

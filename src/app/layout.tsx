@@ -18,9 +18,17 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'DryRun — Navy & Cream College Application Rehearsal',
+  title: 'DressRehearsal — College Application Practice for Grades 9–12',
   description:
-    'Practice the real college application experience with zero AI grading, zero logins, and local browser storage.',
+    'Free college application rehearsal for students in grades 9–12, plus licensing for school counselors. Practice Core GPA, 150-character activities, essays, and any U.S. college with zero AI grading.',
+  openGraph: {
+    title: 'DressRehearsal — College Application Practice for Grades 9–12',
+    description:
+      'Rehearse college applications before senior year. Free for students in grades 9–12; school & counselor licenses available.',
+    url: 'https://college-rehearsal.vercel.app',
+    siteName: 'DressRehearsal',
+    type: 'website',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
