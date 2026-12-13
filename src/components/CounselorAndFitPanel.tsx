@@ -174,7 +174,6 @@ export function ChancesAndFitsBreakdown({
     const suggestedColleges = COLLEGES.filter((c) => c.id !== selectedCollege.id).slice(0, 4);
 
     return {
-    };
   }, [activeCount, coreGpa, essayWords, selectedCollege, state.courses, state.customCollege, state.honors, state.selectedCollegeId, suppWords]);
 
   return (
