@@ -1,7 +1,7 @@
 import { jsPDF } from 'jspdf';
-import { RehearsalState } from '@/types/application';
+import { CollegeProfile, RehearsalState } from '@/types/application';
 
-export function exportApplicationPdf(state: RehearsalState, coreGpa: string) {
+export function exportApplicationPdf(state: RehearsalState, college: CollegeProfile, coreGpa: string) {
   const doc = new jsPDF({ unit: 'pt', format: 'letter' });
   let y = 48;
   const left = 48;
@@ -21,23 +21,29 @@ export function exportApplicationPdf(state: RehearsalState, coreGpa: string) {
     }
   };
 
-  addLine('MOCK COLLEGE APPLICATION REHEARSAL PACKET (ZERO-AI SANDBOX)', 14, true, 20);
-  addLine(`Snapshot: ${state.snapshotLabel} | Grade: ${state.currentGrade} | Mode: ${state.targetMode}`, 10, false, 16);
-  addLine(`Estimated Core Weighted GPA (4.0 scale): ${coreGpa}`, 10, true, 20);
+  addLine('DRYRUN — COLLEGE APPLICATION REHEARSAL PACKET', 14, true, 18);
+  addLine(`Snapshot: ${state.snapshotLabel} | Current Grade: ${state.currentGrade}`, 10, false, 14);
+  addLine(`Target Sandbox: ${college.name} (${college.platform} • ${college.testPolicy})`, 10, false, 14);
+  addLine(`Estimated Core Weighted GPA (4.0 scale): ${coreGpa}`, 10, true, 22);
 
-  addLine('ACTIVITIES LIST (MAX 10 / 150-CHAR DESCRIPTION CAP)', 12, true, 16);
+  addLine('ACTIVITIES LIST (MAX 10 / 150-CHAR DESCRIPTION CAP)', 11, true, 15);
   const filledActivities = state.activities.filter((a) => a.role || a.organization || a.description);
   if (filledActivities.length === 0) {
     addLine('No activities entered yet.', 10, false, 14);
   } else {
     filledActivities.forEach((act, idx) => {
-      addLine(`${idx + 1}. ${act.role || '(Role)'} — ${act.organization || '(Org)'} (${act.hoursPerWeek}h/wk, ${act.weeksPerYear} wks/yr)`, 10, true, 13);
+      addLine(
+        `${idx + 1}. ${act.role || '(Role)'} — ${act.organization || '(Org)'} (${act.hoursPerWeek}h/wk, ${act.weeksPerYear} wks/yr)`,
+        10,
+        true,
+        13
+      );
       addLine(`   ${act.description.slice(0, 150) || '(No description)'}`, 10, false, 16);
     });
   }
 
   y += 6;
-  addLine('HONORS & AWARDS (MAX 5)', 12, true, 16);
+  addLine('HONORS & AWARDS (MAX 5)', 11, true, 15);
   if (state.honors.length === 0) {
     addLine('No honors entered yet.', 10, false, 14);
   } else {
@@ -47,14 +53,14 @@ export function exportApplicationPdf(state: RehearsalState, coreGpa: string) {
   }
 
   y += 8;
-  addLine('PERSONAL STATEMENT DRAFT (650-WORD CAP)', 12, true, 16);
+  addLine('PERSONAL STATEMENT DRAFT (650-WORD CAP)', 11, true, 15);
   addLine(state.personalEssay || '(Empty)', 10, false, 14);
 
   if (state.supplementEssay.trim()) {
     y += 8;
-    addLine('SUPPLEMENTAL DRAFT', 12, true, 16);
+    addLine(`SUPPLEMENTAL DRAFT (${college.name})`, 11, true, 15);
     addLine(state.supplementEssay, 10, false, 14);
   }
 
-  doc.save(`${state.snapshotLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-rehearsal.pdf`);
+  doc.save(`${state.snapshotLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-dryrun.pdf`);
 }

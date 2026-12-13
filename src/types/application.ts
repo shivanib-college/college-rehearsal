@@ -1,5 +1,18 @@
 export type GradeLevel = '9th' | '10th' | '11th' | '12th';
 
+export interface CollegeProfile {
+  id: string;
+  name: string;
+  location: string;
+  platform: 'Common App' | 'Coalition / Common App' | 'UC Application' | 'Institutional Portal';
+  testPolicy: 'Test-Required (ACT/SAT)' | 'Test-Optional' | 'Test-Blind';
+  usesSrar: boolean;
+  recalculatesCoreGpa: boolean;
+  supplementPrompt: string;
+  supplementWordLimit: number;
+  tips: string[];
+}
+
 export interface Course {
   id: string;
   name: string;
@@ -30,7 +43,8 @@ export interface Honor {
 export interface RehearsalState {
   snapshotLabel: string;
   currentGrade: GradeLevel;
-  targetMode: 'General Common App' | 'University of Tennessee (UTK)';
+  selectedCollegeId: string;
+  customCollege: CollegeProfile | null;
   courses: Course[];
   activities: Activity[];
   honors: Honor[];
