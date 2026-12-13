@@ -390,7 +390,7 @@ export default function RehearsalApp() {
             )}
          
            {navTab === 'counselors' && <CounselorLicensesView activeTab={navTab} />}
-            </div>
+          
            
           </div>
       
