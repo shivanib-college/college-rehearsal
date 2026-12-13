@@ -385,7 +385,7 @@ export default function RehearsalApp() {
         <div className="grid gap-3 md:grid-cols-2">
           {JARGON_ITEMS.map((j) => (
             <div
-              key={j.term}
+              key={j.<yourKey>}
               className="rounded-2xl border border-[#0F172A]/12 bg-white p-4"
             >
               <div className="text-sm font-bold">{j.term}</div>
