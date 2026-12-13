@@ -410,7 +410,7 @@ export default function RehearsalApp() {
               {purchaseSubmitted && <p className="mt-3 text-xs font-semibold text-emerald-700">Logged license request for {schoolName || 'your school'} (${estimatedAnnualPrice}/yr).</p>}
             </form>
           </div>
-        )}
+        
 
         {navTab === 'faq' && (
           <div className="space-y-6">
