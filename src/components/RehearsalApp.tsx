@@ -381,7 +381,7 @@ export default function RehearsalApp() {
               </div>
             )}
 
-           {sandboxTab === 'decoder' && (
+          {sandboxTab === 'decoder' && (
         <div className="grid gap-3 md:grid-cols-2">
           {JARGON_ITEMS.map((j) => (
             <div
