@@ -1,5 +1,4 @@
-python3 - << 'PY'
-code = """'use client';
+'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -218,12 +217,12 @@ export default function RehearsalApp() {
   );
 
   const essayWords = useMemo(
-    () => (state.personalEssay.trim() ? state.personalEssay.trim().split(/\\s+/).length : 0),
+    () => (state.personalEssay.trim() ? state.personalEssay.trim().split(/\s+/).length : 0),
     [state.personalEssay]
   );
 
   const suppWords = useMemo(
-    () => (state.supplementEssay.trim() ? state.supplementEssay.trim().split(/\\s+/).length : 0),
+    () => (state.supplementEssay.trim() ? state.supplementEssay.trim().split(/\s+/).length : 0),
     [state.supplementEssay]
   );
 
@@ -870,4 +869,12 @@ export default function RehearsalApp() {
 
             {sandboxTab === 'essays' && (
               <div className="space-y-6">
-                <div className="rounded-2xl border border-[#0
+                <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-6">
+                  <div className="mb-2 flex justify-between">
+                    <h2 className="font-editorial text-xl font-semibold">Personal Essay (650 Words Max)</h2>
+                    <span className="font-mono-num text-xs font-bold text-[#1E3A8A]">{essayWords} / 650</span>
+                  </div>
+                  <textarea
+                    rows={8}
+                    value={state.personalEssay}
+                    onChange={(e) => setState((prev) => ({ ...prev, personalEssay: e.target.
