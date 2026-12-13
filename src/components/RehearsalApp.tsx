@@ -382,7 +382,7 @@ export default function RehearsalApp() {
           </div>
         )}
 
-        {navTab === 'counselors' && (
+      {navTab === 'counselors' && <CounselorLicenseSection />}
           <div className="rounded-3xl border border-[#0F172A]/12 bg-white p-6 sm:p-8">
             <span className="rounded-full bg-[#F3EDE2] px-3 py-1 text-xs font-bold text-[#1E3A8A]">Grades 9–12 Students Stay Free • Counselor Licensing</span>
             <h1 className="mt-2 font-editorial text-3xl font-semibold">Counselor & School Licenses</h1>
