@@ -718,3 +718,186 @@ export default function RehearsalApp() {
                       >
                         <option value="English">
                           
+onChange={(e) => setState((prev) => ({ ...prev, personalEssay: e.target.value }))}
+                    className="w-full rounded-xl border border-[#0F172A]/15 bg-[#FAF7F2] p-4 text-sm"
+                  />
+                </div>
+                <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-6">
+                  <div className="mb-2 flex justify-between gap-2">
+                    <h3 className="font-editorial text-lg font-semibold">
+                      {selectedCollege.name}: {selectedCollege.supplementPrompt}
+                    </h3>
+                    <span className="font-mono-num shrink-0 text-xs font-bold text-[#1E3A8A]">
+                      {suppWords} / {selectedCollege.supplementWordLimit}
+                    </span>
+                  </div>
+                  <textarea
+                    rows={5}
+                    value={state.supplementEssay}
+                    onChange={(e) => setState((prev) => ({ ...prev, supplementEssay: e.target.value }))}
+                    className="w-full rounded-xl border border-[#0F172A]/15 bg-[#FAF7F2] p-4 text-sm"
+                  />
+                </div>
+              </div>
+            )}
+
+            {sandboxTab === 'decoder' && (
+              <div className="grid gap-3 md:grid-cols-2">
+                {JARGON_ITEMS.map((j) => (
+                  <div key={j.id} className="rounded-2xl border border-[#0F172A]/12 bg-white p-5">
+                    <div className="text-sm font-bold text-[#0F172A]">{j.term}</div>
+                    <p className="mt-1 text-xs leading-relaxed text-[#475569]">{j.plain}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {navTab === 'counselors' && (
+          <div className="rounded-3xl border border-[#0F172A]/12 bg-white p-6 sm:p-8">
+            <span className="rounded-full bg-[#F3EDE2] px-3 py-1 text-xs font-bold text-[#1E3A8A]">
+              Grades 9–12 Students Stay Free • Counselor Licensing
+            </span>
+            <h1 className="mt-2 font-editorial text-3xl font-semibold">Counselor & School Licenses</h1>
+            <p className="mt-1 text-sm text-[#475569]">
+              Purchase or request a license for high school counseling teams or independent college consultants.
+            </p>
+
+            <div className="mt-6 grid gap-4 md:grid-cols-3">
+              {[
+                { id: 'counselor', name: 'Single Counselor', price: '$149/yr', desc: 'Individual counselor workshops & prep.' },
+                {
+                  id: 'department',
+                  name: 'School Department',
+                  price: `$${Math.max(499, seatCount * 3)}/yr`,
+                  desc: 'Full counseling team & cohort access.',
+                },
+                { id: 'iec', name: 'Independent Consultant', price: '$299/yr', desc: 'Client rehearsal & packet templates.' },
+              ].map((tier) => {
+                const active = planTier === tier.id;
+                return (
+                  <button
+                    key={tier.id}
+                    type="button"
+                    onClick={() => {
+                      setPlanTier(tier.id as typeof planTier);
+                      setPurchaseSubmitted(false);
+                    }}
+                    className={`rounded-2xl border p-5 text-left ${
+                      active ? 'border-[#0F172A] bg-[#0F172A] text-[#FAF7F2]' : 'border-[#0F172A]/12 bg-[#FAF7F2]'
+                    }`}
+                  >
+                    <div className="text-sm font-bold">{tier.name}</div>
+                    <div className="font-mono-num mt-1 text-2xl font-bold text-[#FDE68A]">{tier.price}</div>
+                    <p className={`mt-2 text-xs ${active ? 'text-[#E2E8F0]' : 'text-[#475569]'}`}>{tier.desc}</p>
+                  </button>
+                );
+              })}
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setPurchaseSubmitted(true);
+              }}
+              className="mt-6 rounded-2xl border border-[#0F172A]/12 bg-[#FAF7F2] p-5"
+            >
+              <div className="text-sm font-bold">Request License — Est. ${estimatedAnnualPrice}/year</div>
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                <input
+                  type="text"
+                  required
+                  placeholder="School or practice name"
+                  value={schoolName}
+                  onChange={(e) => setSchoolName(e.target.value)}
+                  className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-2 text-xs"
+                />
+                <input
+                  type="email"
+                  required
+                  placeholder="Work email"
+                  value={contactEmail}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                  className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-2 text-xs"
+                />
+                {planTier === 'department' && (
+                  <input
+                    type="number"
+                    min={25}
+                    max={2000}
+                    value={seatCount}
+                    onChange={(e) => setSeatCount(Number(e.target.value) || 150)}
+                    className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-2 text-xs"
+                  />
+                )}
+              </div>
+              <button
+                type="submit"
+                className="mt-4 rounded-xl bg-[#1E3A8A] px-5 py-2.5 text-xs font-bold text-white"
+              >
+                Submit License Request
+              </button>
+              {purchaseSubmitted && (
+                <p className="mt-3 text-xs font-semibold text-emerald-700">
+                  Logged license request for {schoolName || 'your school'} (${estimatedAnnualPrice}/yr).
+                </p>
+              )}
+            </form>
+          </div>
+        )}
+
+        {navTab === 'faq' && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#0F172A]/12 bg-white p-5">
+              <h1 className="font-editorial text-2xl font-semibold">Frequently Asked Questions</h1>
+              <div className="flex gap-1.5 rounded-xl bg-[#F3EDE2] p-1">
+                {(
+                  [
+                    { id: 'students', label: 'Students' },
+                    { id: 'parents', label: 'Parents' },
+                    { id: 'counselors', label: 'Counselors' },
+                  ] as { id: FaqGroup; label: string }[]
+                ).map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => {
+                      setFaqGroup(g.id);
+                      setOpenFaq(0);
+                    }}
+                    className={`rounded-lg px-3.5 py-2 text-xs font-bold ${
+                      faqGroup === g.id ? 'bg-[#0F172A] text-[#FAF7F2]' : 'text-[#334155] hover:bg-[#FAF7F2]'
+                    }`}
+                  >
+                    {g.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              {FAQ_DATA[faqGroup].map((item, i) => (
+                <div key={item.q} className="rounded-2xl border border-[#0F172A]/12 bg-white">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                    className="flex w-full items-center justify-between gap-4 p-5 text-left text-sm font-bold"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown className={`h-4 w-4 shrink-0 transition ${openFaq === i ? 'rotate-180' : ''}`} />
+                  </button>
+                  {openFaq === i && (
+                    <div className="border-t border-[#0F172A]/10 px-5 pb-5 pt-3 text-xs leading-relaxed text-[#475569]">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
