@@ -174,21 +174,6 @@ export function ChancesAndFitsBreakdown({
     const suggestedColleges = COLLEGES.filter((c) => c.id !== selectedCollege.id).slice(0, 4);
 
     return {
-      choseSpecificCollege,
-      academicScore,
-      activityScore,
-      honorsScore,
-      essayScore,
-      adjustedReadiness,
-      stanceLabel,
-      filledCourses,
-      rigorCourses,
-      filledActivitiesCount: filledActivities.length,
-      totalHoursPerYear,
-      filledHonors,
-      policyNotes,
-      actionItems,
-      suggestedColleges,
     };
   }, [activeCount, coreGpa, essayWords, selectedCollege, state.courses, state.customCollege, state.honors, state.selectedCollegeId, suppWords]);
 
