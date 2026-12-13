@@ -392,10 +392,7 @@ export default function RehearsalApp() {
         )}
 
       {navTab === 'counselors' && <CounselorLicenseSection />}
-          <div className="rounded-3xl border border-[#0F172A]/12 bg-white p-6 sm:p-8">
-            <span className="rounded-full bg-[#F3EDE2] px-3 py-1 text-xs font-bold text-[#1E3A8A]">Grades 9–12 Students Stay Free • Counselor Licensing</span>
-            <h1 className="mt-2 font-editorial text-3xl font-semibold">Counselor & School Licenses</h1>
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
+          <CounselorLicensesView activeTab={navTab} />
               {[
                 { id: 'counselor', name: 'Single Counselor', price: '$149/yr', desc: 'Individual counselor workshops & prep.' },
                 { id: 'department', name: 'School Department', price: `$${Math.max(499, seatCount * 3)}/yr`, desc: 'Full counseling team & cohort access.' },
