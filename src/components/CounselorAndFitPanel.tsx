@@ -332,4 +332,4 @@ export function ChancesAndFitsBreakdown({
     </div>
   );
 }
-export { CounselorAndFitPanel };
+export { ActualComponentName };
