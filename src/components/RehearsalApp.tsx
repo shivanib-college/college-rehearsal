@@ -5,7 +5,6 @@ import { ArrowRight, Briefcase, ChevronDown, Compass, Download, FileText, Gradua
 import { COLLEGES } from '@/data/colleges';
 import { Activity, CollegeProfile, Course, GradeLevel, Honor, RehearsalState } from '@/types/application';
 import { exportApplicationPdf } from '@/utils/exportPdf';
-import CounselorLicenseSection from '@/components/CounselorLicenseSection';
 import CounselorAndFitPanel, { ChancesAndFitsBreakdown } from '@/components/CounselorAndFitPanel';
 
 
