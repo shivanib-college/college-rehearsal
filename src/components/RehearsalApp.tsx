@@ -1,4 +1,5 @@
-'use client';
+python3 - << 'PY'
+code = """'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -217,12 +218,12 @@ export default function RehearsalApp() {
   );
 
   const essayWords = useMemo(
-    () => (state.personalEssay.trim() ? state.personalEssay.trim().split(/\s+/).length : 0),
+    () => (state.personalEssay.trim() ? state.personalEssay.trim().split(/\\s+/).length : 0),
     [state.personalEssay]
   );
 
   const suppWords = useMemo(
-    () => (state.supplementEssay.trim() ? state.supplementEssay.trim().split(/\s+/).length : 0),
+    () => (state.supplementEssay.trim() ? state.supplementEssay.trim().split(/\\s+/).length : 0),
     [state.supplementEssay]
   );
 
@@ -674,4 +675,199 @@ export default function RehearsalApp() {
                     <div className="text-xs text-[#64748B]">Activities</div>
                     <div className="font-mono-num mt-1 text-3xl font-bold">{activeCount} / 10</div>
                   </div>
-                  <div className="rounded-2xl border border-[#0F172A]/
+                  <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-5">
+                    <div className="text-xs text-[#64748B]">Honors</div>
+                    <div className="font-mono-num mt-1 text-3xl font-bold">{state.honors.length} / 5</div>
+                  </div>
+                  <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-5">
+                    <div className="text-xs text-[#64748B]">Personal Essay</div>
+                    <div className="font-mono-num mt-1 text-3xl font-bold">{essayWords} / 650</div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {sandboxTab === 'courses' && (
+              <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="font-editorial text-2xl font-semibold">Core GPA Calculator</h2>
+                    <p className="text-xs text-[#475569]">Core subjects only (+0.5 Honors, +1.0 AP/IB/DE).</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={addCourse}
+                    className="inline-flex items-center gap-1 rounded-xl bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Add Course
+                  </button>
+                </div>
+                <div className="mt-4 space-y-2.5">
+                  {state.courses.map((c) => (
+                    <div key={c.id} className="grid gap-2 rounded-xl border border-[#0F172A]/10 bg-[#FAF7F2] p-3 sm:grid-cols-12">
+                      <input
+                        type="text"
+                        placeholder="Course name"
+                        value={c.name}
+                        onChange={(e) => updateCourse(c.id, { name: e.target.value })}
+                        className="rounded-lg border border-[#0F172A]/15 bg-white px-3 py-2 text-xs sm:col-span-5"
+                      />
+                      <select
+                        value={c.subject}
+                        onChange={(e) => updateCourse(c.id, { subject: e.target.value as Course['subject'] })}
+                        className="rounded-lg border border-[#0F172A]/15 bg-white px-2.5 py-2 text-xs sm:col-span-3"
+                      >
+                        <option value="English">English</option>
+                        <option value="Math">Math</option>
+                        <option value="Science">Science</option>
+                        <option value="Social Studies">Social Studies</option>
+                        <option value="Foreign Language">Foreign Language</option>
+                        <option value="Elective">Elective (Excluded)</option>
+                      </select>
+                      <select
+                        value={c.level}
+                        onChange={(e) => updateCourse(c.id, { level: e.target.value as Course['level'] })}
+                        className="rounded-lg border border-[#0F172A]/15 bg-white px-2.5 py-2 text-xs sm:col-span-2"
+                      >
+                        <option value="Regular">Regular</option>
+                        <option value="Honors">Honors</option>
+                        <option value="AP/IB/Dual Enrollment">AP/IB/DE</option>
+                      </select>
+                      <div className="flex items-center gap-1.5 sm:col-span-2">
+                        <select
+                          value={c.grade}
+                          onChange={(e) => updateCourse(c.id, { grade: e.target.value as Course['grade'] })}
+                          className="w-full rounded-lg border border-[#0F172A]/15 bg-white px-2.5 py-2 text-xs font-semibold"
+                        >
+                          <option value="A">A</option>
+                          <option value="B">B</option>
+                          <option value="C">C</option>
+                          <option value="D">D</option>
+                          <option value="F">F</option>
+                        </select>
+                        <button type="button" onClick={() => removeCourse(c.id)} className="p-2 text-[#64748B]">
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {sandboxTab === 'activities' && (
+              <div className="space-y-6">
+                <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="font-editorial text-2xl font-semibold">Activities (10 Max • 150 Chars)</h2>
+                      <p className="text-xs text-[#475569]">Short, punchy descriptions up to 150 characters.</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={addActivity}
+                      disabled={state.activities.length >= 10}
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-40"
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Add ({state.activities.length}/10)
+                    </button>
+                  </div>
+                  <div className="mt-4 space-y-4">
+                    {state.activities.map((a, idx) => (
+                      <div key={a.id} className="rounded-2xl border border-[#0F172A]/10 bg-[#FAF7F2] p-4">
+                        <div className="mb-2 flex justify-between text-xs font-bold">
+                          <span>Slot #{idx + 1}</span>
+                          <button type="button" onClick={() => removeActivity(a.id)} className="text-rose-600">
+                            Remove
+                          </button>
+                        </div>
+                        <div className="grid gap-2.5 sm:grid-cols-2">
+                          <input
+                            type="text"
+                            maxLength={50}
+                            placeholder="Role / Title"
+                            value={a.role}
+                            onChange={(e) => updateActivity(a.id, { role: e.target.value })}
+                            className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-2 text-xs"
+                          />
+                          <input
+                            type="text"
+                            maxLength={100}
+                            placeholder="Organization / Activity"
+                            value={a.organization}
+                            onChange={(e) => updateActivity(a.id, { organization: e.target.value })}
+                            className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-2 text-xs"
+                          />
+                        </div>
+                        <div className="mt-2.5">
+                          <div className="mb-1 flex justify-between text-xs">
+                            <span className="text-[#475569]">Description</span>
+                            <span className="font-mono-num font-bold text-[#1E3A8A]">{a.description.length}/150</span>
+                          </div>
+                          <textarea
+                            rows={2}
+                            maxLength={150}
+                            value={a.description}
+                            onChange={(e) => updateActivity(a.id, { description: e.target.value })}
+                            className="w-full rounded-xl border border-[#0F172A]/15 bg-white p-3 text-xs"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-[#0F172A]/12 bg-white p-6">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-editorial text-xl font-semibold">Honors (5 Max)</h3>
+                    <button
+                      type="button"
+                      onClick={addHonor}
+                      disabled={state.honors.length >= 5}
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#0F172A]/15 px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Add ({state.honors.length}/5)
+                    </button>
+                  </div>
+                  <div className="mt-3 space-y-2">
+                    {state.honors.map((h) => (
+                      <div key={h.id} className="grid gap-2 rounded-xl border border-[#0F172A]/10 bg-[#FAF7F2] p-3 sm:grid-cols-12">
+                        <input
+                          type="text"
+                          maxLength={100}
+                          placeholder="Honor title"
+                          value={h.title}
+                          onChange={(e) => updateHonor(h.id, { title: e.target.value })}
+                          className="rounded-lg border border-[#0F172A]/15 bg-white px-3 py-1.5 text-xs sm:col-span-6"
+                        />
+                        <select
+                          value={h.level}
+                          onChange={(e) => updateHonor(h.id, { level: e.target.value as Honor['level'] })}
+                          className="rounded-lg border border-[#0F172A]/15 bg-white px-2.5 py-1.5 text-xs sm:col-span-3"
+                        >
+                          <option value="School">School</option>
+                          <option value="State/Regional">State/Regional</option>
+                          <option value="National">National</option>
+                          <option value="International">International</option>
+                        </select>
+                        <div className="flex items-center gap-2 sm:col-span-3">
+                          <input
+                            type="text"
+                            value={h.gradeLevel}
+                            onChange={(e) => updateHonor(h.id, { gradeLevel: e.target.value })}
+                            className="w-full rounded-lg border border-[#0F172A]/15 bg-white px-2.5 py-1.5 text-xs"
+                          />
+                          <button type="button" onClick={() => removeHonor(h.id)} className="p-1.5 text-[#64748B]">
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {sandboxTab === 'essays' && (
+              <div className="space-y-6">
+                <div className="rounded-2xl border border-[#0
