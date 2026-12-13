@@ -5,6 +5,7 @@ import { ArrowRight, Briefcase, ChevronDown, Compass, Download, FileText, Gradua
 import { COLLEGES } from '@/data/colleges';
 import { Activity, CollegeProfile, Course, GradeLevel, Honor, RehearsalState } from '@/types/application';
 import { exportApplicationPdf } from '@/utils/exportPdf';
+import CounselorLicenseSection from '@/components/CounselorLicenseSection';
 
 const STORAGE_KEY = 'dressrehearsal_state_v1';
 type NavTab = 'home' | 'grades' | 'sandbox' | 'counselors' | 'faq';
