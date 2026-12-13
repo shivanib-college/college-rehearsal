@@ -388,33 +388,13 @@ export default function RehearsalApp() {
                 ))}
               </div>
             )}
-          </div>
-        )}
+         
 
-      {navTab === 'counselors' && <CounselorLicenseSection />}
-          <CounselorLicensesView activeTab={navTab} />
-              {[
-                { id: 'counselor', name: 'Single Counselor', price: '$149/yr', desc: 'Individual counselor workshops & prep.' },
-                { id: 'department', name: 'School Department', price: `$${Math.max(499, seatCount * 3)}/yr`, desc: 'Full counseling team & cohort access.' },
-                { id: 'iec', name: 'Independent Consultant', price: '$299/yr', desc: 'Client rehearsal & packet templates.' },
-              ].map((tier) => (
-                <button key={tier.id} type="button" onClick={() => { setPlanTier(tier.id as typeof planTier); setPurchaseSubmitted(false); }} className={`rounded-2xl border p-5 text-left ${planTier === tier.id ? 'border-[#0F172A] bg-[#0F172A] text-[#FAF7F2]' : 'border-[#0F172A]/12 bg-[#FAF7F2]'}`}>
-                  <div className="text-sm font-bold">{tier.name}</div>
-                  <div className="font-mono-num mt-1 text-2xl font-bold text-[#FDE68A]">{tier.price}</div>
-                  <p className={`mt-2 text-xs ${planTier === tier.id ? 'text-[#E2E8F0]' : 'text-[#475569]'}`}>{tier.desc}</p>
-                </button>
-              ))}
+     
+      
+             {navTab === 'counselors' && <CounselorLicensesView activeTab={navTab} />}
             </div>
-            <form onSubmit={(e) => { e.preventDefault(); setPurchaseSubmitted(true); }} className="mt-6 rounded-2xl border border-[#0F172A]/12 bg-[#FAF7F2] p-5">
-              <div className="text-sm font-bold">Request License — Est. ${estimatedAnnualPrice}/year</div>
-              <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                <input type="text" required placeholder="School or practice name" value={schoolName} onChange={(e) => setSchoolName(e.target.value)} className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-2 text-xs" />
-                <input type="email" required placeholder="Work email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-2 text-xs" />
-                {planTier === 'department' && <input type="number" min={25} max={2000} value={seatCount} onChange={(e) => setSeatCount(Number(e.target.value) || 150)} className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-2 text-xs" />}
-              </div>
-              <button type="submit" className="mt-4 rounded-xl bg-[#1E3A8A] px-5 py-2.5 text-xs font-bold text-white">Submit License Request</button>
-              {purchaseSubmitted && <p className="mt-3 text-xs font-semibold text-emerald-700">Logged license request for {schoolName || 'your school'} (${estimatedAnnualPrice}/yr).</p>}
-            </form>
+           
           </div>
         
 
