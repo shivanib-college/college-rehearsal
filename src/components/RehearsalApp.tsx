@@ -402,9 +402,7 @@ export default function RehearsalApp() {
   {navTab === 'counselors' && <CounselorLicensesView activeTab={navTab} />}
 
   {navTab === 'faq' && (
-              </div>
-            </div>
-            <div className="space-y-2.5">
+    <div className="space-y-6">
               {FAQ_DATA[faqGroup].map((item, i) => (
                 <div key={item.q} className="rounded-2xl border border-[#0F172A]/12 bg-white">
                   <button type="button" onClick={() => setOpenFaq(openFaq === i ? null : i)} className="flex w-full items-center justify-between gap-4 p-5 text-left text-sm font-bold">
